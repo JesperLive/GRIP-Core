@@ -1,0 +1,47 @@
+name: Release
+
+# A tag such as v0.2.0 builds the zip with the BigWigs packager and attaches it to the GitHub
+# release of that tag. Nothing goes to an addon store: players get the library inside the GRIP
+# addons that use it. So the job needs no key, only the token GitHub gives each job.
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    # Deleting a tag is a push as well, and then there is nothing to release.
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: The newest heading of the changelog names this tag and a date
+        shell: bash
+        run: |
+          heading=$(grep -m1 '^## \[' CHANGELOG.md)
+          echo "Tag $GITHUB_REF_NAME, heading: $heading"
+          [[ "$heading" =~ ^"## [${GITHUB_REF_NAME#v}] - "[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
+
+      # The same test as for every push, on the package of this tag, before anything goes out.
+      - name: Build the package
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -d -z
+
+      - name: Install Lua 5.1, the version of the game
+        run: sudo apt-get update && sudo apt-get install -y lua5.1
+
+      - name: Test the package
+        run: lua5.1 Test/test_core.lua .release/GRIPCore
+
+      - name: Package and release
+        uses: BigWigsMods/packager@v2
+        env:
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}

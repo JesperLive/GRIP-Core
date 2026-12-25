@@ -1,0 +1,40 @@
+name: Test
+
+on:
+  push:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Deleting a branch is a push as well, and then there is nothing to test.
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Lint
+        uses: lunarmodules/luacheck@cc089e3f65acdd1ef8716cc73a3eca24a6b845e4 # v1.2.0
+        with:
+          args: . --no-color
+
+      # -d uploads nothing and -z makes no zip. The packager fetches LibStub, which .pkgmeta
+      # names, so the test runs on what a release would hold.
+      - name: Build the package
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -d -z
+
+      - name: Install Lua 5.1, the version of the game
+        run: sudo apt-get update && sudo apt-get install -y lua5.1
+
+      - name: Test the repository and the package
+        run: |
+          lua5.1 Test/test_core.lua
+          lua5.1 Test/test_core.lua .release/GRIPCore

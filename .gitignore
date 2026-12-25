@@ -1,0 +1,17 @@
+# What the packager builds
+.release/
+
+# LibStub belongs to its own authors: .pkgmeta names it and the packager fetches it
+Libs/*
+!Libs/LibGRIP*/
+
+# Backups, editors and systems
+*.bak
+*.bak.*
+*.swp
+*~
+.idea/
+.vscode/
+.DS_Store
+Desktop.ini
+Thumbs.db

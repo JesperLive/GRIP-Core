@@ -1,0 +1,41 @@
+name: Commit trailer gate
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  trailer:
+    name: No AI co-author trailer in the range
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the history the range needs
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Fail on an AI co-author trailer in the pushed or proposed range
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+          PUSH_FORCED: ${{ github.event.forced }}
+          PUSH_REF: ${{ github.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          PY=python3
+          "$PY" -c "" >/dev/null 2>&1 || PY=python
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            "$PY" .github/scripts/commit_trailer_check.py --repo . --base "$PR_BASE" --head "$PR_HEAD"
+          else
+            "$PY" .github/scripts/commit_trailer_check.py --repo . --base "$PUSH_BEFORE" --head "$PUSH_AFTER" --ref "$PUSH_REF" --forced "$PUSH_FORCED" --default-branch "$DEFAULT_BRANCH"
+          fi

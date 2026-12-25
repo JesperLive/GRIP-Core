@@ -1,0 +1,21 @@
+package-as: GRIPCore
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+# LibStub belongs to its own authors. The packager fetches it, so git does not hold it.
+externals:
+  Libs/LibStub:
+    url: https://repos.curseforge.com/wow/libstub/trunk
+    tag: latest
+
+# LICENSE, AGENTS.md and THIRD-PARTY-NOTICES.txt ship. The packager leaves out every name that
+# begins with a dot. The last entry also holds for a GRIP addon that fetches the library with
+# "path:", so no test file reaches its players.
+ignore:
+  - CHANGELOG.md
+  - README.md
+  - Test
+  - Libs/LibStub/tests
+  - Libs/LibGRIPPalette-1.0/Tests

@@ -1,0 +1,16 @@
+GRIP - CORE THIRD-PARTY NOTICES
+
+A release of GRIP - Core holds one library of other authors in its Libs folder:
+LibStub. It is not part of GRIP - Core, and the LICENSE of GRIP - Core does not
+cover it. The repository does not hold it: the packager fetches it when it
+builds the release.
+
+The section below opens with the folder of the library, then says where the
+library is fetched from, who its authors are, as its own files declare them, and
+what its terms are.
+
+Libs/LibStub
+Library: LibStub
+Fetched from: the newest tag of https://repos.curseforge.com/wow/libstub
+Authors: Kaelten, Cladhaire, ckknight, Mikk, Ammo, Nevcairiel, joshborke (the Credits line of LibStub.lua)
+Terms: public domain. LibStub.lua reads "LibStub is hereby placed in the Public Domain", and LibStub.toc declares "X-License: Public Domain". It asks for no notice.
