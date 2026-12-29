@@ -27,7 +27,7 @@ jobs:
       # -d uploads nothing and -z makes no zip. The packager fetches LibStub, which .pkgmeta
       # names, so the test runs on what a release would hold.
       - name: Build the package
-        uses: BigWigsMods/packager@v2
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
         with:
           args: -d -z
 

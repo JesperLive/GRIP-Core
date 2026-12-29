@@ -31,7 +31,7 @@ jobs:
 
       # The same test as for every push, on the package of this tag, before anything goes out.
       - name: Build the package
-        uses: BigWigsMods/packager@v2
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
         with:
           args: -d -z
 
@@ -42,6 +42,6 @@ jobs:
         run: lua5.1 Test/test_core.lua .release/GRIPCore
 
       - name: Package and release
-        uses: BigWigsMods/packager@v2
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
         env:
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
