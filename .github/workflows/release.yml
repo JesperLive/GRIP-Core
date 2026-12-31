@@ -3,7 +3,8 @@ name: Release
 # A tag such as v0.2.0 builds the zip with .github/scripts/release_addon.py and attaches it to
 # the GitHub release of that tag. Nothing goes to an addon store: players get the library inside
 # the GRIP addons that use it. So the job needs no key, only the token GitHub gives each job.
-# A start by hand is a dry run: it prints what a release would send, and sends nothing.
+# A start by hand is a dry run: it prints what a release would send, and sends nothing. Only with send it publishes a
+# tag, for a release that broke off over a fault in the program at that tag.
 on:
   push:
     tags:
@@ -13,6 +14,14 @@ on:
       tag:
         description: A tag, or the version that comes next. Empty means the newest tag.
         type: string
+      send:
+        description: Publish this tag with the release program of this branch, wherever it is not out yet.
+        type: boolean
+
+# Two runs at the same time could send the same file twice, so the second one waits.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -44,9 +53,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
+          SEND: ${{ inputs.send }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
             python3 .github/scripts/release_addon.py publish --repo . --tag "$GITHUB_REF_NAME"
+          elif [ "$SEND" = "true" ]; then
+            python3 .github/scripts/release_addon.py publish --repo . --tag "$TAG"
           else
             python3 .github/scripts/release_addon.py publish --repo . --tag "$TAG" --dry-run
           fi
