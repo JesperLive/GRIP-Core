@@ -4,18 +4,11 @@ manual-changelog:
   filename: CHANGELOG.md
   markup-type: markdown
 
-# LibStub belongs to its own authors. The packager fetches it, so git does not hold it.
-externals:
-  Libs/LibStub:
-    url: https://repos.curseforge.com/wow/libstub/trunk
-    tag: 1.0.2-70000
-
-# LICENSE, AGENTS.md and THIRD-PARTY-NOTICES.txt ship. The packager leaves out every name that
-# begins with a dot. The last entry also holds for a GRIP addon that fetches the library with
-# "path:", so no test file reaches its players.
+# LICENSE, AGENTS.md and THIRD-PARTY-NOTICES.txt ship. A release leaves out every name that begins
+# with a dot, and Libs/VERSIONS.txt. The last entry also holds for a GRIP addon that fetches the
+# library with "path:", so no test file reaches its players.
 ignore:
   - CHANGELOG.md
   - README.md
   - Test
-  - Libs/LibStub/tests
   - Libs/LibGRIPPalette-1.0/Tests

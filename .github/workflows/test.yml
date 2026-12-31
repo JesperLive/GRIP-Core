@@ -24,12 +24,9 @@ jobs:
         with:
           args: . --no-color
 
-      # -d uploads nothing and -z makes no zip. The packager fetches LibStub, which .pkgmeta
-      # names, so the test runs on what a release would hold.
+      # The folders of the package without a zip, so the test runs on what a release would hold.
       - name: Build the package
-        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
-        with:
-          args: -d -z
+        run: python3 .github/scripts/release_addon.py pack --repo . --ref HEAD --out .release --no-zip
 
       - name: Install Lua 5.1, the version of the game
         run: sudo apt-get update && sudo apt-get install -y lua5.1

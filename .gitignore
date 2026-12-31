@@ -1,9 +1,5 @@
-# What the packager builds
+# The package that the workflows build
 .release/
-
-# LibStub belongs to its own authors: .pkgmeta names it and the packager fetches it
-Libs/*
-!Libs/LibGRIP*/
 
 # Backups, editors and systems
 *.bak

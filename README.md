@@ -52,10 +52,10 @@ You may copy this sample. Do not put the library itself into your own download. 
 
 ## Tests
 
-`lua Test/test_core.lua`, from the root of the repository and with Lua 5.1, runs the tests outside the game. For every push, GitHub builds the addon as a release would and runs them on the result, and a release goes out only after they have passed. LibStub belongs to other authors and is not in this repository: `.pkgmeta` names it, and the [BigWigs packager](https://github.com/BigWigsMods/packager) fetches it. Where it is missing, the tests bring a stand-in.
+`lua Test/test_core.lua`, from the root of the repository and with Lua 5.1, runs the tests outside the game. For every push, GitHub builds the addon as a release would and runs them on the result, and a release goes out only after they have passed. LibStub belongs to other authors and lies in `Libs/LibStub`, unchanged. `Libs/VERSIONS.txt` says which version it is and where it comes from.
 
 Found a fault, or have a question? Write in the [issues](https://github.com/JesperLive/GRIP-Core/issues) or on [Discord](https://griphub.dev/discord). Please send no pull request, because the licence allows no changed copies of this repository.
 
 ## Licence
 
-All Rights Reserved. See [LICENSE](LICENSE). LibStub, which comes with a release, is in the public domain. [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) names its authors.
+All Rights Reserved. See [LICENSE](LICENSE). LibStub, which lies in this repository and comes with a release, is in the public domain. [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) names its authors.

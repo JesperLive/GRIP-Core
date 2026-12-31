@@ -3,7 +3,7 @@
 max_line_length = false
 self = false
 
--- LibStub belongs to its own authors, and .release is what the packager builds.
+-- LibStub is here as its own authors wrote it, and .release holds the package that the workflows build.
 exclude_files = { ".release/", "Libs/LibStub/" }
 
 stds.wow = {

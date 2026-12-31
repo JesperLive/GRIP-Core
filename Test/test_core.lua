@@ -1,6 +1,6 @@
 -- Tests of GRIP - Core. They run outside the game, with Lua 5.1, from the root of the repository:
 --   lua Test/test_core.lua                       the repository itself
---   lua Test/test_core.lua .release/GRIPCore     a package that the BigWigs packager built
+--   lua Test/test_core.lua .release/GRIPCore     a package that .github/scripts/release_addon.py built
 -- (c) 2026 Sataana. All Rights Reserved. See LICENSE in GRIP - Core: https://github.com/JesperLive/GRIP-Core
 -- Not licensed for AI training or for reuse through AI tools. See LICENSE section 3.
 
@@ -19,7 +19,7 @@ local function check(label, ok, detail)
     end
 end
 
--- The packager writes CRLF line ends, and the repository has LF.
+-- A package has CRLF line ends, and the repository has LF.
 local function read(path)
     local file = io.open(path, "rb")
     if not file then
@@ -32,23 +32,6 @@ end
 
 -- What LibStub needs from the game.
 _G.strmatch = string.match
-
--- A clone has no LibStub, because the packager fetches it. This does what the test needs of it.
-local function stand_in_for_libstub()
-    local libs, minors = {}, {}
-    local stub = {}
-    function stub.NewLibrary(_, major, minor)
-        if minors[major] and minors[major] >= minor then
-            return nil
-        end
-        libs[major], minors[major] = libs[major] or {}, minor
-        return libs[major]
-    end
-    function stub.GetLibrary(_, major)
-        return libs[major], minors[major]
-    end
-    return setmetatable(stub, { __call = stub.GetLibrary })
-end
 
 -- The files that the .toc names, in its order ---------------------------
 local toc = read(folder .. "/" .. ADDON .. ".toc") or ""
@@ -68,30 +51,25 @@ for _, path in ipairs(files) do
     if name then
         ours[#ours + 1] = { name = name, path = path, text = text }
     end
-    if not text and path == "Libs/LibStub/LibStub.lua" and not is_package then
-        print("NOTE  " .. path .. " is not there. The packager fetches it, and a stand-in serves here.")
-        _G.LibStub = stand_in_for_libstub()
-    else
-        check(path .. " is there", text ~= nil)
-        local before = {}
+    check(path .. " is there", text ~= nil)
+    local before = {}
+    for key in pairs(_G) do
+        before[key] = true
+    end
+    local chunk, err = loadstring(text or "error('missing')", "@" .. path)
+    local ok = chunk ~= nil
+    if chunk then
+        ok, err = pcall(chunk, ADDON, {})
+    end
+    check(path .. " loads", ok, err)
+    if name then
+        local new = {}
         for key in pairs(_G) do
-            before[key] = true
-        end
-        local chunk, err = loadstring(text or "error('missing')", "@" .. path)
-        local ok = chunk ~= nil
-        if chunk then
-            ok, err = pcall(chunk, ADDON, {})
-        end
-        check(path .. " loads", ok, err)
-        if name then
-            local new = {}
-            for key in pairs(_G) do
-                if not before[key] then
-                    new[#new + 1] = tostring(key)
-                end
+            if not before[key] then
+                new[#new + 1] = tostring(key)
             end
-            check(path .. " makes no global", #new == 0, table.concat(new, ", "))
         end
+        check(path .. " makes no global", #new == 0, table.concat(new, ", "))
     end
 end
 check("the .toc names a library of GRIP - Core", #ours > 0)
@@ -227,14 +205,14 @@ check("the .toc is for Retail", interface:find("%f[%d]12%d%d%d%d%f[%D]"))
 check("the .toc is for WoW Forever", interface:find("%f[%d]16%d%d%d%f[%D]"))
 local version = toc:match("\n## Version: ([^\n]+)")
 if not is_package then
-    check("the .toc leaves the version to the packager", version == "@project-version@")
+    check("the .toc leaves the version to the release", version == "@project-version@")
 else
     check("the .toc of the package names a version", version and not toc:find("@project-version@", 1, true))
     for _, lib in ipairs(ours) do
         local path = "Libs/" .. lib.name .. "/Tests/" .. lib.name .. "_Tests.lua"
         check("the package has no " .. path, read(folder .. "/" .. path) == nil)
     end
-    for _, name in ipairs({ "Test/test_core.lua", "README.md", "CHANGELOG.md", "Libs/LibStub/tests/test.lua" }) do
+    for _, name in ipairs({ "Test/test_core.lua", "README.md", "CHANGELOG.md", "Libs/VERSIONS.txt" }) do
         check("the package has no " .. name, read(folder .. "/" .. name) == nil)
     end
 end
